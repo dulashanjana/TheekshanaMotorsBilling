@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# IDE & Firebase secrets
+.idea/
+app/google-services.json
+google-services.json
