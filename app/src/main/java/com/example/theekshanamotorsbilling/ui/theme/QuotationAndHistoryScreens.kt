@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.theekshanamotorsbilling.model.*
@@ -59,10 +60,18 @@ fun QuotationsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .imePadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("QUOTATIONS / ESTIMATES", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+        Text(
+            text = "QUOTATIONS / ESTIMATES",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = TextBlack,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
 
         PrimaryActionButton(
             text = "+ NEW A4 QUOTATION / ESTIMATE",
@@ -73,7 +82,7 @@ fun QuotationsScreen(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(quotations) { quote ->
+            items(quotations, key = { it.id }) { quote ->
                 val displayQuoteBikeNo = formatBikeNumberForPrint(quote.bikeNumber)
                 Column(
                     modifier = Modifier
@@ -85,14 +94,40 @@ fun QuotationsScreen(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("${quote.quoteNumber} - $displayQuoteBikeNo", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextBlack)
-                        Text("Rs. ${String.format(Locale.US, "%,.2f", quote.grandTotal)}", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextBlack)
+                        Text(
+                            text = "${quote.quoteNumber} - $displayQuoteBikeNo",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = TextBlack,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        )
+                        Text(
+                            text = "Rs. ${String.format(Locale.US, "%,.2f", quote.grandTotal)}",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = TextBlack,
+                            softWrap = false
+                        )
                     }
-                    Text("Model: ${quote.bikeModel}  |  Items: ${quote.items.size}", fontSize = 13.sp, color = TextMuted)
+                    Text(
+                        text = "Model: ${quote.bikeModel}  |  Items: ${quote.items.size}",
+                        fontSize = 13.sp,
+                        color = TextMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         SecondaryOutlineButton(
                             text = "A4 PDF -> WhatsApp",
                             onClick = { QuotationPdfGenerator.generateAndShareQuotationPdf(context, quote, shareToWhatsApp = true) },
@@ -104,11 +139,20 @@ fun QuotationsScreen(
                                     viewModel.convertQuoteToJob(quote, "")
                                     onJobConverted()
                                 },
-                                modifier = Modifier.weight(1f).height(48.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = ActionBlue)
                             ) {
-                                Text("Convert to Job", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(
+                                    text = "Convert to Job",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
@@ -153,17 +197,28 @@ fun CreateQuotationScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextBlack)
             }
-            Text("New A4 Quotation", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+            Text(
+                text = "New A4 Quotation",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextBlack,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
 
         LazyColumn(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .imePadding(),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // 1. Bike Number with Auto-Fill for Phone & Model
@@ -183,9 +238,11 @@ fun CreateQuotationScreen(
                             if (customerPhone.isBlank()) customerPhone = match.second
                         }
                     },
-                    label = { Text("Bike Number *") },
+                    label = { Text("Bike Number *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewOnFocus()
                 )
             }
 
@@ -193,9 +250,11 @@ fun CreateQuotationScreen(
                 OutlinedTextField(
                     value = customerPhone,
                     onValueChange = { customerPhone = it },
-                    label = { Text("Customer Mobile Number") },
+                    label = { Text("Customer Mobile Number", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewOnFocus()
                 )
             }
 
@@ -203,9 +262,11 @@ fun CreateQuotationScreen(
                 OutlinedTextField(
                     value = customerName,
                     onValueChange = { customerName = it },
-                    label = { Text("Customer Name") },
+                    label = { Text("Customer Name", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewOnFocus()
                 )
             }
 
@@ -214,6 +275,7 @@ fun CreateQuotationScreen(
                 Text("Select Bike Model:", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -231,9 +293,11 @@ fun CreateQuotationScreen(
                     OutlinedTextField(
                         value = customBikeModel,
                         onValueChange = { customBikeModel = it },
-                        label = { Text("Type Bike Model Name (e.g. Honda CD 125)") },
+                        label = { Text("Type Bike Model Name (e.g. Honda CD 125)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .bringIntoViewOnFocus()
                     )
                 }
             }
@@ -245,18 +309,30 @@ fun CreateQuotationScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Add Spare Parts (${allCatalogParts.size} saved):", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
+                    Text(
+                        text = "Add Spare Parts (${allCatalogParts.size} saved):",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = TextBlack,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                    )
                     TextButton(onClick = { showAddPartDialog = true }) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = ActionBlue)
-                        Text("New Part", color = ActionBlue, fontWeight = FontWeight.Bold)
+                        Text("New Part", color = ActionBlue, fontWeight = FontWeight.Bold, softWrap = false)
                     }
                 }
                 OutlinedTextField(
                     value = partSearch,
                     onValueChange = { partSearch = it },
-                    placeholder = { Text("Search saved parts (Oil, Filter, Brake pad...)") },
+                    placeholder = { Text("Search saved parts (Oil, Filter, Brake pad...)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewOnFocus()
                 )
             }
 
@@ -291,10 +367,23 @@ fun CreateQuotationScreen(
                                     }
                                     .padding(10.dp)
                             ) {
-                                Text(part.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack, maxLines = 1)
-                                Text("[$qLabel] Rs. ${part.unitPrice.toInt()}", fontSize = 13.sp, color = TextMuted)
+                                Text(
+                                    text = part.name,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    color = TextBlack,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "[$qLabel] Rs. ${part.unitPrice.toInt()}",
+                                    fontSize = 13.sp,
+                                    color = TextMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                                 Spacer(Modifier.height(6.dp))
-                                Text("+ TAP TO ADD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ActionBlue)
+                                Text("+ TAP TO ADD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ActionBlue, softWrap = false)
                             }
                         }
                     }
@@ -306,6 +395,7 @@ fun CreateQuotationScreen(
                 Text("Add Services / Labor:", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -336,7 +426,7 @@ fun CreateQuotationScreen(
                 item {
                     Text("Quotation Items (${itemsList.size}):", fontWeight = FontWeight.Bold, color = TextBlack)
                 }
-                items(itemsList) { item ->
+                items(itemsList, key = { it.id }) { item ->
                     LineItemEditableRow(
                         item = item,
                         onQuantityChange = { q -> itemsList = itemsList.map { if (it.id == item.id) it.copy(quantity = q) else it } },
@@ -353,7 +443,10 @@ fun CreateQuotationScreen(
             text = "ESTIMATE TOTAL: Rs. ${String.format(Locale.US, "%,.2f", total)}",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = TextBlack
+            color = TextBlack,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(8.dp))
         PrimaryActionButton(
@@ -397,6 +490,7 @@ fun CreateQuotationScreen(
 // =========================================================================
 // SCREEN 6: CLEAN & SIMPLE BILL HISTORY + A4 PDF REPORT DOWNLOAD
 // =========================================================================
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BillHistoryScreen(
     viewModel: GarageViewModel,
@@ -517,15 +611,23 @@ fun BillHistoryScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .imePadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("PAST BILLS HISTORY", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+        Text(
+            text = "PAST BILLS HISTORY",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = TextBlack,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
 
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
-            placeholder = { Text("Search Bike No, Bill # or Phone...") },
+            placeholder = { Text("Search Bike No, Bill # or Phone...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingIcon = {
                 if (search.isNotEmpty()) {
                     IconButton(onClick = { search = "" }) {
@@ -534,14 +636,16 @@ fun BillHistoryScreen(
                 }
             },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewOnFocus()
         )
 
-        // Clean Single-Row 4-Option Filter (No Horizontal Scrolling Needed)
-        Row(
+        // Filter Chips + Calendar Date Picker
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             GarageSelectChip(
                 text = "All",
@@ -567,8 +671,7 @@ fun BillHistoryScreen(
                     containerColor = if (isCustom) ActionBlue else BgWhite,
                     contentColor = if (isCustom) Color.White else ActionBlue
                 ),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                modifier = Modifier.weight(1f)
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,
@@ -580,7 +683,8 @@ fun BillHistoryScreen(
                     text = customDateLabel,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    maxLines = 1
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -601,13 +705,20 @@ fun BillHistoryScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "$filterSummaryTitle (${filteredBills.size} ${if (filteredBills.size == 1) "Bill" else "Bills"})",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextMuted
+                            color = TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         Spacer(Modifier.width(4.dp))
                         Icon(
@@ -621,7 +732,10 @@ fun BillHistoryScreen(
                         text = "Rs. ${String.format(Locale.US, "%,.2f", filteredTotalAmount)}",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextBlack
+                        color = TextBlack,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -646,7 +760,7 @@ fun BillHistoryScreen(
                         tint = Color.White
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("PDF", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White)
+                    Text("PDF", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White, softWrap = false)
                 }
             }
 
@@ -655,13 +769,13 @@ fun BillHistoryScreen(
                 Divider(color = BorderGray)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Spare Parts Sales:", fontSize = 12.sp, color = TextMuted)
-                    Text("Rs. ${String.format(Locale.US, "%,.2f", partsIncome)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+                    Text("Rs. ${String.format(Locale.US, "%,.2f", partsIncome)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextBlack, softWrap = false)
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Service / Labor Income:", fontSize = 12.sp, color = TextMuted)
-                    Text("Rs. ${String.format(Locale.US, "%,.2f", laborIncome)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+                    Text("Rs. ${String.format(Locale.US, "%,.2f", laborIncome)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextBlack, softWrap = false)
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = "Cash: Rs. ${String.format(Locale.US, "%,.0f", cashCollected)}  |  Card/Bank: Rs. ${String.format(Locale.US, "%,.0f", cardBankCollected)}",
                         fontSize = 11.sp,
@@ -697,7 +811,7 @@ fun BillHistoryScreen(
                     }
                 }
             } else {
-                items(filteredBills) { bill ->
+                items(filteredBills, key = { it.id }) { bill ->
                     val displayBikeNo = formatBikeNumberForPrint(bill.bikeNumber)
                     val dateStr = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(bill.createdAt))
                     val isPaid = bill.paymentStatus == "PAID"
@@ -714,29 +828,71 @@ fun BillHistoryScreen(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("${bill.billNumber}  •  $displayBikeNo", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextBlack)
-                            Text("Rs. ${String.format(Locale.US, "%,.2f", bill.grandTotal)}", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextBlack)
+                            Text(
+                                text = "${bill.billNumber}  •  $displayBikeNo",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = TextBlack,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
+                            )
+                            Text(
+                                text = "Rs. ${String.format(Locale.US, "%,.2f", bill.grandTotal)}",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = TextBlack,
+                                softWrap = false
+                            )
                         }
-                        Text("${bill.bikeModel}  |  $dateStr", fontSize = 13.sp, color = TextMuted)
+                        Text(
+                            text = "${bill.bikeModel}  |  $dateStr",
+                            fontSize = 13.sp,
+                            color = TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         Text(
                             text = if (isPaid) "PAID (${bill.paymentMethod})" else "UNPAID (Pending)",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            color = statusColor
+                            color = statusColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Text("Tap to Re-Print Copy / Send WhatsApp PDF", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ActionBlue)
+                        Text(
+                            text = "Tap to Re-Print Copy / Send WhatsApp PDF",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ActionBlue,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
 
                         if (!isPaid) {
                             Spacer(Modifier.height(4.dp))
                             Button(
                                 onClick = { billToMarkPaid = bill },
-                                modifier = Modifier.fillMaxWidth().height(42.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 42.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A))
                             ) {
-                                Text("MARK AS PAID", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White)
+                                Text(
+                                    text = "MARK AS PAID",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
@@ -753,12 +909,18 @@ fun BillHistoryScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Select payment method:")
-                    listOf("Cash", "Card", "Bank Transfer").forEach { method ->
-                        GarageSelectChip(
-                            text = method,
-                            selected = selectedMethod == method,
-                            onClick = { selectedMethod = method }
-                        )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("Cash", "Card", "Bank Transfer").forEach { method ->
+                            GarageSelectChip(
+                                text = method,
+                                selected = selectedMethod == method,
+                                onClick = { selectedMethod = method }
+                            )
+                        }
                     }
                 }
             },
@@ -767,7 +929,7 @@ fun BillHistoryScreen(
                     viewModel.markBillAsPaid(targetBill, selectedMethod)
                     billToMarkPaid = null
                 }) {
-                    Text("CONFIRM PAID")
+                    Text("CONFIRM PAID", softWrap = false)
                 }
             },
             dismissButton = {

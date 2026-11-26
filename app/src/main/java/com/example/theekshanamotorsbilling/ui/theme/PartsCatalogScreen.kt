@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.theekshanamotorsbilling.model.CatalogPart
@@ -31,6 +32,7 @@ import com.example.theekshanamotorsbilling.model.PartQuality
 import com.example.theekshanamotorsbilling.viewmodel.GarageViewModel
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PartsCatalogScreen(
     viewModel: GarageViewModel,
@@ -59,6 +61,8 @@ fun PartsCatalogScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(16.dp)
     ) {
         // Top Header
@@ -67,13 +71,31 @@ fun PartsCatalogScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            ) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextBlack)
                 }
-                Column {
-                    Text("Spare Parts Catalog", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextBlack)
-                    Text("${allParts.size} saved parts • Edit prices or remove", fontSize = 12.sp, color = TextMuted)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Spare Parts Catalog",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextBlack,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${allParts.size} saved parts • Edit prices or remove",
+                        fontSize = 12.sp,
+                        color = TextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
@@ -85,7 +107,7 @@ fun PartsCatalogScreen(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Add Part", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("Add Part", fontWeight = FontWeight.Bold, fontSize = 13.sp, softWrap = false)
             }
         }
 
@@ -95,7 +117,13 @@ fun PartsCatalogScreen(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = { Text("Search part name or bike model...") },
+            placeholder = {
+                Text(
+                    text = "Search part name or bike model...",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
@@ -105,13 +133,19 @@ fun PartsCatalogScreen(
                 }
             },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewOnFocus()
         )
 
         Spacer(Modifier.height(8.dp))
 
         // Quality Filter Chips
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             GarageSelectChip(
                 text = "All (${allParts.size})",
                 selected = qualityFilter == "ALL",
@@ -132,7 +166,9 @@ fun PartsCatalogScreen(
         Spacer(Modifier.height(10.dp))
 
         LazyColumn(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .imePadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (filteredParts.isEmpty()) {
@@ -161,16 +197,35 @@ fun PartsCatalogScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(part.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TextBlack)
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        ) {
+                            Text(
+                                text = part.name,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                color = TextBlack,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                             Text(
                                 text = "$qLabel • Rs. ${String.format(Locale.US, "%,.2f", part.unitPrice)}",
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp,
-                                color = ActionBlue
+                                color = ActionBlue,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             if (modelsText.isNotBlank()) {
-                                Text("Models: $modelsText", fontSize = 12.sp, color = TextMuted)
+                                Text(
+                                    text = "Models: $modelsText",
+                                    fontSize = 12.sp,
+                                    color = TextMuted,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
 
@@ -245,7 +300,7 @@ fun PartsCatalogScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
                 ) {
-                    Text("DELETE", fontWeight = FontWeight.Bold)
+                    Text("DELETE", fontWeight = FontWeight.Bold, softWrap = false)
                 }
             },
             dismissButton = {
@@ -303,7 +358,7 @@ private fun CatalogPartFormDialog(
                 OutlinedTextField(
                     value = partName,
                     onValueChange = { partName = it },
-                    label = { Text("Part Name (e.g. Front Brake Pads) *") },
+                    label = { Text("Part Name (e.g. Front Brake Pads) *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -311,7 +366,7 @@ private fun CatalogPartFormDialog(
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it.filter { ch -> ch.isDigit() || ch == '.' } },
-                    label = { Text("Unit Price (Rs.) *") },
+                    label = { Text("Unit Price (Rs.) *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -356,7 +411,7 @@ private fun CatalogPartFormDialog(
                 OutlinedTextField(
                     value = customModelsText,
                     onValueChange = { customModelsText = it },
-                    label = { Text("Other Model(s) (e.g. Honda CD 125, Dio)") },
+                    label = { Text("Other Model(s) (e.g. Honda CD 125, Dio)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -377,7 +432,7 @@ private fun CatalogPartFormDialog(
                     onSave(partName.trim(), selectedQuality, validPrice, finalModels)
                 }
             ) {
-                Text(confirmButtonText, fontWeight = FontWeight.Bold)
+                Text(confirmButtonText, fontWeight = FontWeight.Bold, softWrap = false)
             }
         },
         dismissButton = {

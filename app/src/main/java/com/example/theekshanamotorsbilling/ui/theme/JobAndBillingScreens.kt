@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.theekshanamotorsbilling.model.*
@@ -62,6 +63,7 @@ fun Modifier.bringIntoViewOnFocus(): Modifier {
 // =========================================================================
 // REUSABLE INLINE QUICK-ADD PART CARD (NO POPUP NEEDED WHILE BUSY)
 // =========================================================================
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuickInlineNewPartCard(
     partName: String,
@@ -86,11 +88,17 @@ fun QuickInlineNewPartCard(
             text = "+ Quick Add New Part: \"${partName.trim()}\"",
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp,
-            color = ActionBlue
+            color = ActionBlue,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
 
         // Quality Selector Chips (GEN / OEM / LOC)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             PartQuality.values().forEach { q ->
                 GarageSelectChip(
                     text = q.shortTag,
@@ -125,6 +133,8 @@ fun QuickInlineNewPartCard(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextBlack,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
                 IconButton(
@@ -139,7 +149,7 @@ fun QuickInlineNewPartCard(
             OutlinedTextField(
                 value = priceText,
                 onValueChange = { priceText = it },
-                label = { Text("Unit Price (Rs.) *") },
+                label = { Text("Unit Price (Rs.) *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier
@@ -153,11 +163,18 @@ fun QuickInlineNewPartCard(
             onClick = { onSaveAndAdd(partName.trim(), selectedQuality, qty, parsedPrice) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp),
+                .heightIn(min = 46.dp),
             shape = RoundedCornerShape(8.dp),
             colors = ButtonDefaults.buttonColors(containerColor = ActionBlue)
         ) {
-            Text("SAVE TO CATALOG & ADD", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(
+                text = "SAVE TO CATALOG & ADD",
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -214,8 +231,8 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
-            .imePadding()
-            .padding(16.dp),
+            .imePadding(),
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -224,16 +241,40 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(GarageConstants.GARAGE_NAME, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextBlack)
-                    Text("${GarageConstants.GARAGE_ADDRESS} • Tel: ${GarageConstants.GARAGE_PHONE}", fontSize = 12.sp, color = TextMuted)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                ) {
+                    Text(
+                        text = GarageConstants.GARAGE_NAME,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextBlack,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${GarageConstants.GARAGE_ADDRESS} • Tel: ${GarageConstants.GARAGE_PHONE}",
+                        fontSize = 12.sp,
+                        color = TextMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 OutlinedButton(
                     onClick = onPartsCatalogClick,
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Text("Parts Catalog", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ActionBlue)
+                    Text(
+                        text = "Parts Catalog",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = ActionBlue,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
             }
         }
@@ -251,15 +292,31 @@ fun DashboardScreen(
                         .padding(14.dp)
                 ) {
                     Column {
-                        Text("TODAY'S BILLS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextMuted)
+                        Text(
+                            text = "TODAY'S BILLS",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = "Rs. ${String.format(Locale.US, "%,.0f", todayTotal)}",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextBlack
+                            color = TextBlack,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Text("${todayBills.size} completed", fontSize = 12.sp, color = TextMuted)
+                        Text(
+                            text = "${todayBills.size} completed",
+                            fontSize = 12.sp,
+                            color = TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 Box(
@@ -270,15 +327,30 @@ fun DashboardScreen(
                         .padding(14.dp)
                 ) {
                     Column {
-                        Text("ACTIVE BIKES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextMuted)
+                        Text(
+                            text = "ACTIVE BIKES",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = "${activeJobs.size}",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextBlack
+                            color = TextBlack,
+                            maxLines = 1,
+                            softWrap = false
                         )
-                        Text("In garage now", fontSize = 12.sp, color = TextMuted)
+                        Text(
+                            text = "In garage now",
+                            fontSize = 12.sp,
+                            color = TextMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -320,7 +392,7 @@ fun DashboardScreen(
                 OutlinedTextField(
                     value = activeJobSearch,
                     onValueChange = { activeJobSearch = it },
-                    placeholder = { Text("Search Bike No, Job #, Name or Phone...") },
+                    placeholder = { Text("Search Bike No, Job #, Name or Phone...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = "Search", tint = TextMuted)
                     },
@@ -378,25 +450,37 @@ fun DashboardScreen(
                             text = formatBikeNumberForPrint(job.bikeNumber),
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextBlack
+                            color = TextBlack,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
                         )
                         Text(
                             text = job.jobNumber,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextMuted
+                            color = TextMuted,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Text(
                         text = "${job.bikeModel}$techSuffix",
                         fontSize = 14.sp,
-                        color = TextBlack
+                        color = TextBlack,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     if (job.complaints.isNotEmpty()) {
                         Text(
                             text = "Work: ${job.complaints.joinToString(", ")}",
                             fontSize = 13.sp,
-                            color = TextMuted
+                            color = TextMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     Spacer(Modifier.height(10.dp))
@@ -409,7 +493,13 @@ fun DashboardScreen(
                             text = "Total: Rs. ${String.format(Locale.US, "%,.2f", job.grandTotal)}",
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
-                            color = TextBlack
+                            color = TextBlack,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
                         )
                         if (job.customerPhone.isNotBlank()) {
                             CallCustomerButton(
@@ -478,13 +568,22 @@ fun NewBikeIntakeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextBlack)
             }
-            Text("New Bike Intake", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+            Text(
+                text = "New Bike Intake",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextBlack,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
 
         LazyColumn(
@@ -521,7 +620,7 @@ fun NewBikeIntakeScreen(
                             if (customerPhone.isBlank()) customerPhone = match.second
                         }
                     },
-                    label = { Text("Bike Number (e.g. WP BBD-4521) *") },
+                    label = { Text("Bike Number (e.g. WP BBD-4521) *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                     singleLine = true,
                     modifier = Modifier
@@ -554,13 +653,15 @@ fun NewBikeIntakeScreen(
                                 text = "RETURNING BIKE (${pastBillsForBike.size} Past Visits)",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
-                                color = ActionBlue
+                                color = ActionBlue,
+                                modifier = Modifier.weight(1f)
                             )
                             Text(
                                 text = "View All >",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
-                                color = ActionBlue
+                                color = ActionBlue,
+                                softWrap = false
                             )
                         }
                         Text(
@@ -573,7 +674,9 @@ fun NewBikeIntakeScreen(
                             Text(
                                 text = "Last Work: $lastItemsSummary",
                                 fontSize = 12.sp,
-                                color = TextMuted
+                                color = TextMuted,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -583,7 +686,7 @@ fun NewBikeIntakeScreen(
                 OutlinedTextField(
                     value = customerPhone,
                     onValueChange = { customerPhone = it },
-                    label = { Text("Customer Mobile Number (for Call & SMS) *") },
+                    label = { Text("Customer Mobile Number (for Call & SMS) *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
                     modifier = Modifier
@@ -596,7 +699,7 @@ fun NewBikeIntakeScreen(
                 OutlinedTextField(
                     value = customerName,
                     onValueChange = { customerName = it },
-                    label = { Text("Customer Name (Optional)") },
+                    label = { Text("Customer Name (Optional)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -615,7 +718,7 @@ fun NewBikeIntakeScreen(
                         FilterChip(
                             selected = selectedModel == model,
                             onClick = { selectedModel = model },
-                            label = { Text(model, fontSize = 13.sp) }
+                            label = { Text(model, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         )
                     }
                 }
@@ -625,7 +728,7 @@ fun NewBikeIntakeScreen(
                     OutlinedTextField(
                         value = customBikeModel,
                         onValueChange = { customBikeModel = it },
-                        label = { Text("Type or Pick Saved Bike Model (e.g. Kawasaki)...") },
+                        label = { Text("Type or Pick Saved Bike Model (e.g. Kawasaki)...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -644,10 +747,20 @@ fun NewBikeIntakeScreen(
                                         .fillMaxWidth()
                                         .clickable { customBikeModel = sug.name }
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(sug.name, fontWeight = FontWeight.SemiBold, color = TextBlack)
-                                    Text("Tap to select", fontSize = 12.sp, color = ActionBlue)
+                                    Text(
+                                        text = sug.name,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TextBlack,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(end = 8.dp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text("Tap to select", fontSize = 12.sp, color = ActionBlue, softWrap = false)
                                 }
                                 Divider(color = BorderGray)
                             }
@@ -677,7 +790,7 @@ fun NewBikeIntakeScreen(
                             leadingIcon = if (isSelected) {
                                 { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             } else null,
-                            label = { Text(issue, fontSize = 13.sp) }
+                            label = { Text(issue, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         )
                     }
                 }
@@ -691,7 +804,7 @@ fun NewBikeIntakeScreen(
                     OutlinedTextField(
                         value = issueInput,
                         onValueChange = { issueInput = it },
-                        label = { Text("Search or Add Issue (e.g. HL Light)...") },
+                        label = { Text("Search or Add Issue (e.g. HL Light)...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         singleLine = true,
                         modifier = Modifier
                             .weight(1f)
@@ -709,7 +822,7 @@ fun NewBikeIntakeScreen(
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = ActionBlue)
                         ) {
-                            Text("Add", fontWeight = FontWeight.Bold)
+                            Text("Add", fontWeight = FontWeight.Bold, softWrap = false)
                         }
                     }
                 }
@@ -730,10 +843,20 @@ fun NewBikeIntakeScreen(
                                         issueInput = ""
                                     }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(sug.name, fontWeight = FontWeight.SemiBold, color = TextBlack)
-                                Text("+ Select", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ActionBlue)
+                                Text(
+                                    text = sug.name,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = TextBlack,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 8.dp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text("+ Select", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ActionBlue, softWrap = false)
                             }
                             Divider(color = BorderGray)
                         }
@@ -755,7 +878,7 @@ fun NewBikeIntakeScreen(
                             onClick = {
                                 technician = if (isSelected) "" else tech
                             },
-                            label = { Text(tech, fontSize = 13.sp) }
+                            label = { Text(tech, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         )
                     }
                 }
@@ -839,6 +962,8 @@ fun JobDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(16.dp)
     ) {
         Row(
@@ -846,13 +971,31 @@ fun JobDetailScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            ) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextBlack)
                 }
-                Column {
-                    Text(formatBikeNumberForPrint(job.bikeNumber), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextBlack)
-                    Text(job.bikeModel, fontSize = 13.sp, color = TextMuted)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = formatBikeNumberForPrint(job.bikeNumber),
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextBlack,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = job.bikeModel,
+                        fontSize = 13.sp,
+                        color = TextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
             if (job.customerPhone.isNotBlank()) {
@@ -913,7 +1056,7 @@ fun JobDetailScreen(
                     OutlinedTextField(
                         value = serviceSearch,
                         onValueChange = { serviceSearch = it },
-                        placeholder = { Text("Search or type custom service...") },
+                        placeholder = { Text("Search or type custom service...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         singleLine = true,
                         modifier = Modifier
                             .weight(1f)
@@ -929,7 +1072,7 @@ fun JobDetailScreen(
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = ActionBlue)
                     ) {
-                        Text("Add", fontWeight = FontWeight.Bold)
+                        Text("Add", fontWeight = FontWeight.Bold, softWrap = false)
                     }
                 }
 
@@ -959,10 +1102,26 @@ fun JobDetailScreen(
                                         serviceSearch = ""
                                     }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(sug.name, fontWeight = FontWeight.SemiBold, color = TextBlack)
-                                Text("Rs. ${sug.defaultPrice.toInt()}  + Add", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ActionBlue)
+                                Text(
+                                    text = sug.name,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = TextBlack,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 8.dp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "Rs. ${sug.defaultPrice.toInt()}  + Add",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ActionBlue,
+                                    softWrap = false
+                                )
                             }
                             Divider(color = BorderGray)
                         }
@@ -977,16 +1136,26 @@ fun JobDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("2. ADD SPARE PARTS (${allCatalogParts.size} saved):", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
+                    Text(
+                        text = "2. ADD SPARE PARTS (${allCatalogParts.size} saved):",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = TextBlack,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     TextButton(onClick = { showAddPartDialog = true }) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = ActionBlue)
-                        Text("New Part", color = ActionBlue, fontWeight = FontWeight.Bold)
+                        Text("New Part", color = ActionBlue, fontWeight = FontWeight.Bold, softWrap = false)
                     }
                 }
                 OutlinedTextField(
                     value = partSearch,
                     onValueChange = { partSearch = it },
-                    placeholder = { Text("Search or type new part (Caliper ring, Oil...)") },
+                    placeholder = { Text("Search or type new part (Caliper ring, Oil...)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     trailingIcon = {
                         if (partSearch.isNotEmpty()) {
                             IconButton(onClick = { partSearch = "" }) {
@@ -1016,15 +1185,28 @@ fun JobDetailScreen(
                                     }
                                     .padding(10.dp)
                             ) {
-                                Text(part.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack, maxLines = 1)
-                                Text("[$qLabel] Rs. ${part.unitPrice.toInt()}", fontSize = 13.sp, color = TextMuted)
+                                Text(
+                                    text = part.name,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    color = TextBlack,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "[$qLabel] Rs. ${part.unitPrice.toInt()}",
+                                    fontSize = 13.sp,
+                                    color = TextMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                                 Spacer(Modifier.height(6.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("+ TAP TO ADD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ActionBlue)
+                                    Text("+ TAP TO ADD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ActionBlue, softWrap = false)
                                     Icon(
                                         Icons.Default.ContentCopy,
                                         contentDescription = "Duplicate variant",
@@ -1108,7 +1290,11 @@ fun JobDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text("PAYMENT STATUS:", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         GarageSelectChip(
                             text = "PAID",
                             selected = paymentStatus == "PAID",
@@ -1123,7 +1309,11 @@ fun JobDetailScreen(
 
                     if (paymentStatus == "PAID") {
                         Text("PAYMENT METHOD:", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             listOf("Cash", "Card", "Bank Transfer").forEach { method ->
                                 GarageSelectChip(
                                     text = method,
@@ -1144,12 +1334,21 @@ fun JobDetailScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("TOTAL BILL:", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+            Text(
+                text = "TOTAL BILL:",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextBlack,
+                softWrap = false
+            )
             Text(
                 text = "Rs. ${String.format(Locale.US, "%,.2f", job.grandTotal)}",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextBlack
+                color = TextBlack,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -1227,14 +1426,14 @@ fun AddCustomServiceDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Service / Repair Name *") },
+                    label = { Text("Service / Repair Name *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it },
-                    label = { Text("Charge / Price (Rs.) *") },
+                    label = { Text("Charge / Price (Rs.) *", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -1252,7 +1451,7 @@ fun AddCustomServiceDialog(
                 onClick = { onConfirm(name.trim(), parsedPrice) },
                 colors = ButtonDefaults.buttonColors(containerColor = ActionBlue)
             ) {
-                Text("SAVE & ADD", fontWeight = FontWeight.Bold)
+                Text("SAVE & ADD", fontWeight = FontWeight.Bold, softWrap = false)
             }
         },
         dismissButton = {
@@ -1280,6 +1479,8 @@ fun BillReceiptScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -1295,7 +1496,10 @@ fun BillReceiptScreen(
                 text = "BILL GENERATED: ${bill.billNumber}",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextBlack
+                color = TextBlack,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
         }
 
@@ -1338,10 +1542,25 @@ fun BillReceiptScreen(
                 val displayName = if (item.isPart) "${item.name} x${item.quantity}" else item.name
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(displayName, fontSize = 14.sp, color = TextBlack, modifier = Modifier.weight(1f))
-                    Text("Rs. ${String.format(Locale.US, "%,.2f", item.lineTotal)}", fontSize = 14.sp, color = TextBlack)
+                    Text(
+                        text = displayName,
+                        fontSize = 14.sp,
+                        color = TextBlack,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                    )
+                    Text(
+                        text = "Rs. ${String.format(Locale.US, "%,.2f", item.lineTotal)}",
+                        fontSize = 14.sp,
+                        color = TextBlack,
+                        softWrap = false
+                    )
                 }
             }
 
@@ -1350,14 +1569,16 @@ fun BillReceiptScreen(
                 Spacer(Modifier.height(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("TOTAL AMOUNT:", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextBlack)
+                    Text("TOTAL AMOUNT:", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextBlack, softWrap = false)
                     Text(
-                        "Rs. ${String.format(Locale.US, "%,.2f", bill.grandTotal)}",
+                        text = "Rs. ${String.format(Locale.US, "%,.2f", bill.grandTotal)}",
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp,
-                        color = TextBlack
+                        color = TextBlack,
+                        softWrap = false
                     )
                 }
                 Spacer(Modifier.height(6.dp))
@@ -1386,7 +1607,9 @@ fun BillReceiptScreen(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { printOfficeCopy = !printOfficeCopy }
         ) {
             Checkbox(
                 checked = printOfficeCopy,
@@ -1396,7 +1619,10 @@ fun BillReceiptScreen(
                 text = "Print Garage/Office Copy too (2 Copies)",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextBlack
+                color = TextBlack,
+                modifier = Modifier.weight(1f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
@@ -1413,14 +1639,21 @@ fun BillReceiptScreen(
                 onClick = { QuotationPdfGenerator.generateAndShareBillPdf(context, bill) },
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp),
+                    .heightIn(min = 48.dp),
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF16A34A),
                     contentColor = Color.White
                 )
             ) {
-                Text(text = "WhatsApp Bill PDF", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "WhatsApp Bill PDF",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
 
             SecondaryOutlineButton(
@@ -1434,7 +1667,7 @@ fun BillReceiptScreen(
             onClick = onDone,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("BACK TO HOME", fontWeight = FontWeight.Bold, color = TextBlack)
+            Text("BACK TO HOME", fontWeight = FontWeight.Bold, color = TextBlack, softWrap = false)
         }
     }
 }

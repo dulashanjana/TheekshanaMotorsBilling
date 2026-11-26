@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.theekshanamotorsbilling.model.*
@@ -28,6 +29,7 @@ import com.example.theekshanamotorsbilling.viewmodel.GarageViewModel
 import java.util.Locale
 import java.util.UUID
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CounterSaleScreen(
     viewModel: GarageViewModel,
@@ -88,6 +90,8 @@ fun CounterSaleScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BgWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(16.dp)
     ) {
         // Top Bar
@@ -98,16 +102,35 @@ fun CounterSaleScreen(
             IconButton(onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextBlack)
             }
-            Column {
-                Text("Quick Parts Sale", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextBlack)
-                Text("Over-the-Counter Spare Parts Bill", fontSize = 12.sp, color = TextMuted)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 4.dp)
+            ) {
+                Text(
+                    text = "Quick Parts Sale",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextBlack,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "Over-the-Counter Spare Parts Bill",
+                    fontSize = 12.sp,
+                    color = TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 
         Spacer(Modifier.height(8.dp))
 
         LazyColumn(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .imePadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // 1. Optional Customer Info (for WhatsApp PDF / Auto SMS)
@@ -119,17 +142,33 @@ fun CounterSaleScreen(
                     OutlinedTextField(
                         value = customerName,
                         onValueChange = { customerName = it },
-                        label = { Text("Customer Name (Opt)") },
+                        label = {
+                            Text(
+                                text = "Customer Name (Opt)",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         singleLine = true,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .bringIntoViewOnFocus()
                     )
                     OutlinedTextField(
                         value = customerPhone,
                         onValueChange = { customerPhone = it },
-                        label = { Text("Mobile (WhatsApp / SMS)") },
+                        label = {
+                            Text(
+                                text = "Mobile (WhatsApp / SMS)",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .bringIntoViewOnFocus()
                     )
                 }
             }
@@ -142,21 +181,37 @@ fun CounterSaleScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "SELECT SPARE PARTS (${allCatalogParts.size}):",
+                        text = "SELECT SPARE PARTS (${allCatalogParts.size}):",
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = TextBlack
+                        color = TextBlack,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
                     )
                     TextButton(onClick = { showAddPartDialog = true }) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = ActionBlue)
-                        Text("New Part", color = ActionBlue, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "New Part",
+                            color = ActionBlue,
+                            fontWeight = FontWeight.Bold,
+                            softWrap = false
+                        )
                     }
                 }
 
                 OutlinedTextField(
                     value = partSearch,
                     onValueChange = { partSearch = it },
-                    placeholder = { Text("Search part name (Brake pad, Plug, Oil...)") },
+                    placeholder = {
+                        Text(
+                            text = "Search part name (Brake pad, Plug, Oil...)",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted) },
                     trailingIcon = {
                         if (partSearch.isNotEmpty()) {
@@ -166,7 +221,9 @@ fun CounterSaleScreen(
                         }
                     },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewOnFocus()
                 )
             }
 
@@ -186,10 +243,29 @@ fun CounterSaleScreen(
                                     }
                                     .padding(10.dp)
                             ) {
-                                Text(part.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack, maxLines = 1)
-                                Text("[$qLabel] Rs. ${part.unitPrice.toInt()}", fontSize = 13.sp, color = TextMuted)
+                                Text(
+                                    text = part.name,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    color = TextBlack,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "[$qLabel] Rs. ${part.unitPrice.toInt()}",
+                                    fontSize = 13.sp,
+                                    color = TextMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                                 Spacer(Modifier.height(6.dp))
-                                Text("+ TAP TO ADD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ActionBlue)
+                                Text(
+                                    text = "+ TAP TO ADD",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ActionBlue,
+                                    softWrap = false
+                                )
                             }
                         }
                     }
@@ -211,7 +287,7 @@ fun CounterSaleScreen(
             // 4. Cart Items
             item {
                 Text(
-                    "PARTS IN BILL (${cartItems.size}):",
+                    text = "PARTS IN BILL (${cartItems.size}):",
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = TextBlack
@@ -227,11 +303,17 @@ fun CounterSaleScreen(
                             .padding(20.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Tap any spare part above to add to bill.", color = TextMuted, fontSize = 13.sp)
+                        Text(
+                            text = "Tap any spare part above to add to bill.",
+                            color = TextMuted,
+                            fontSize = 13.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             } else {
-                items(cartItems) { item ->
+                items(cartItems, key = { it.id }) { item ->
                     LineItemEditableRow(
                         item = item,
                         onQuantityChange = { newQty ->
@@ -258,7 +340,11 @@ fun CounterSaleScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text("PAYMENT STATUS:", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         GarageSelectChip(
                             text = "PAID",
                             selected = paymentStatus == "PAID",
@@ -273,7 +359,11 @@ fun CounterSaleScreen(
 
                     if (paymentStatus == "PAID") {
                         Text("PAYMENT METHOD:", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextBlack)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             listOf("Cash", "Card", "Bank Transfer").forEach { method ->
                                 GarageSelectChip(
                                     text = method,
@@ -294,12 +384,24 @@ fun CounterSaleScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("TOTAL PARTS BILL:", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextBlack)
+            Text(
+                text = "TOTAL PARTS BILL:",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextBlack,
+                softWrap = false,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            )
             Text(
                 text = "Rs. ${String.format(Locale.US, "%,.2f", grandTotal)}",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextBlack
+                color = TextBlack,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -327,6 +429,7 @@ fun CounterSaleScreen(
             onConfirm = { name, quality, qty, price ->
                 addOrIncrementPart(name, quality, qty, price)
                 partSearch = ""
+                showAddPartDialog = false
             }
         )
     }

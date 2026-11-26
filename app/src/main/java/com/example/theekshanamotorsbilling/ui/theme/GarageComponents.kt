@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.theekshanamotorsbilling.model.LineItem
@@ -44,14 +45,21 @@ fun PrimaryActionButton(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .heightIn(min = 52.dp),
         shape = RoundedCornerShape(8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = ActionBlue,
             contentColor = Color.White
         )
     ) {
-        Text(text = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(
+            text = text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -65,12 +73,20 @@ fun SecondaryOutlineButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .heightIn(min = 48.dp),
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.5.dp, TextBlack),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = TextBlack)
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = TextBlack),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
     ) {
-        Text(text = text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -83,15 +99,22 @@ fun CallCustomerButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(44.dp),
+        modifier = modifier.heightIn(min = 44.dp),
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.5.dp, ActionBlue),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = ActionBlue),
-        contentPadding = PaddingValues(horizontal = 12.dp)
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Icon(Icons.Default.Call, contentDescription = "Call", modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text = label, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(
+            text = label,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -116,25 +139,35 @@ fun LineItemEditableRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            ) {
                 Text(
                     text = item.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    color = TextBlack
+                    color = TextBlack,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (item.isPart) {
                     val qualityLabel = PartQuality.values().find { it.name == item.quality }?.label ?: item.quality
                     Text(
                         text = "Grade: $qualityLabel  |  Unit: Rs. ${String.format(Locale.US, "%,.0f", item.unitPrice)}",
                         fontSize = 13.sp,
-                        color = TextMuted
+                        color = TextMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 } else {
                     Text(
                         text = "Service / Labor",
                         fontSize = 13.sp,
-                        color = TextMuted
+                        color = TextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -168,6 +201,8 @@ fun LineItemEditableRow(
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = TextBlack,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 10.dp)
                     )
                     IconButton(
@@ -177,16 +212,19 @@ fun LineItemEditableRow(
                         Icon(Icons.Default.Add, contentDescription = "Increase", tint = TextBlack)
                     }
                 }
-            } else {
-                Spacer(Modifier.width(1.dp))
+                Spacer(Modifier.width(8.dp))
             }
 
             Text(
                 text = "Rs. ${String.format(Locale.US, "%,.2f", item.lineTotal)} (Tap to edit)",
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 color = ActionBlue,
-                modifier = Modifier.clickable { showPriceDialog = true }
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .clickable { showPriceDialog = true }
             )
         }
     }
@@ -203,7 +241,8 @@ fun LineItemEditableRow(
                     onValueChange = { priceInput = it },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    label = { Text(item.name) }
+                    label = { Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    modifier = Modifier.fillMaxWidth()
                 )
             },
             confirmButton = {
@@ -211,18 +250,19 @@ fun LineItemEditableRow(
                     priceInput.toDoubleOrNull()?.let { onPriceChange(it) }
                     showPriceDialog = false
                 }) {
-                    Text("SAVE", color = ActionBlue, fontWeight = FontWeight.Bold)
+                    Text("SAVE", color = ActionBlue, fontWeight = FontWeight.Bold, softWrap = false)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showPriceDialog = false }) {
-                    Text("CANCEL", color = TextBlack)
+                    Text("CANCEL", color = TextBlack, softWrap = false)
                 }
             }
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AddCustomPartDialog(
     defaultName: String = "",
@@ -243,25 +283,32 @@ fun AddCustomPartDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Part Name (e.g. Air Filter)") },
+                    label = { Text("Part Name (e.g. Air Filter)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text("Select Quality:", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextBlack)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     PartQuality.values().forEach { q ->
                         FilterChip(
                             selected = selectedQuality == q.name,
                             onClick = { selectedQuality = q.name },
-                            label = { Text(q.label, fontSize = 12.sp) }
+                            label = { Text(q.label, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     OutlinedTextField(
                         value = qty,
                         onValueChange = { qty = it },
-                        label = { Text("Qty") },
+                        label = { Text("Qty", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -269,7 +316,7 @@ fun AddCustomPartDialog(
                     OutlinedTextField(
                         value = price,
                         onValueChange = { price = it },
-                        label = { Text("Unit Price (Rs.)") },
+                        label = { Text("Unit Price (Rs.)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(2f)
@@ -286,16 +333,17 @@ fun AddCustomPartDialog(
                     onDismiss()
                 }
             }) {
-                Text("ADD & SAVE", color = ActionBlue, fontWeight = FontWeight.Bold)
+                Text("ADD & SAVE", color = ActionBlue, fontWeight = FontWeight.Bold, softWrap = false)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = TextBlack)
+                Text("CANCEL", color = TextBlack, softWrap = false)
             }
         }
     )
 }
+
 @Composable
 fun GarageSelectChip(
     text: String,
@@ -310,7 +358,10 @@ fun GarageSelectChip(
                 text = text,
                 fontSize = 13.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                color = if (selected) Color.White else TextBlack
+                color = if (selected) Color.White else TextBlack,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         },
         colors = FilterChipDefaults.filterChipColors(
